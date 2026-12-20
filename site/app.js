@@ -47,10 +47,29 @@ function run () {
 
 $('in').value = EXAMPLE
 $('in').addEventListener('input', run)
+$('in').addEventListener('dragover' , (e)=>{
+  e.preventDefault()
+})
+$('in').addEventListener('drop', async (e) => {
+  e.preventDefault()
+  const file = e.dataTransfer.files[0]
+  if (!file || !file.name.match(/\.html?$/i)) return
+  $('in').value = await file.text()
+  run()
+})
 $('copy').onclick = async () => {
   try { await navigator.clipboard.writeText($('out').value) } catch { $('out').select(); document.execCommand('copy') }
   $('copy').textContent = 'Copied'
   setTimeout(() => { $('copy').textContent = 'Copy' }, 1500)
+}
+$('download').onclick = () => {
+  const blob = new Blob([$('out').value], { type: 'text/html' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = 'converted.html'
+  a.click()
+  URL.revokeObjectURL(url)
 }
 const rows = [...document.querySelectorAll('#classes tbody tr')]
 $('q').oninput = () => {
